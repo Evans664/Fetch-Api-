@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <style>
+  @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap");
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: "Poppins", sans-serif;
+    background: #f7f9fc;
+    color: #333;
+  }
+
+  .container {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 40px 20px;
+    gap: 30px;
+    background: linear-gradient(135deg, #e8efff, #f8fbff);
+  }
+
+  .card {
+    width: 300px;
+    border-radius: 15px;
+    background: #fff;
+    overflow: hidden;
+    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+  }
+
+  .card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .card img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+  }
+
+  .card-body {
+    padding: 15px;
+  }
+
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .card-title h4 {
+    font-size: 16px;
+    color: #222;
+    font-weight: 600;
+  }
+
+  .card-title h3 {
+    font-size: 18px;
+    color: #007bff;
+    font-weight: 700;
+  }
+
+  .view-btn a {
+    padding: 6px 14px;
+    border: 2px solid #007bff;
+    border-radius: 25px;
+    text-decoration: none;
+    color: #007bff;
+    font-weight: 500;
+    font-size: 13px;
+    transition: 0.3s;
+  }
+
+  .view-btn a:hover {
+    background: #007bff;
+    color: #fff;
+  }
+
+  .card-body p {
+    color: #555;
+    font-size: 14px;
+    line-height: 1.5;
+    margin: 12px 0;
+  }
+
+  hr {
+    border: none;
+    height: 1px;
+    background: #eee;
+    margin: 10px 0;
+  }
+
+  .btn-group {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .btn-group .btn a {
+    background: #28a745;
+    color: #fff;
+    padding: 8px 18px;
+    border-radius: 25px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    transition: 0.3s;
+  }
+
+  .btn-group .btn a:hover {
+    background: #218838;
+  }
+
+  .btn-group a {
+    font-size: 14px;
+    text-decoration: none;
+    color: #555;
+    font-weight: 500;
+    transition: 0.3s;
+  }
+
+  .btn-group a:hover {
+    color: #e63946;
+  }
+
+  /* Buttons in detail view */
+  button {
+    padding: 8px 15px;
+    margin: 5px;
+    border: none;
+    background: #007bff;
+    color: #fff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: 0.3s;
+  }
+
+  button:hover {
+    background: #0056b3;
+  }
+
+  img[width="400"] {
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    margin-bottom: 15px;
+  }
+
+  p {
+    margin-bottom: 10px;
+  }
+
+  @media (max-width: 768px) {
+    .container {
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .card {
+      width: 90%;
+    }
+
+    img[width="400"] {
+      width: 90%;
+      height: auto;
+    }
+  }
+</style>
+
+</head>
+
+<body>
+  <div class="container"></div>
+</body>
+
+</html>
+
+<script>
+  let allProducts = [];
+
+  //method 1
+  function getAllProducts(params) {
+    fetch("https://dummyjson.com/products").then((response) => {
+      return response.json()
+    }).then((data) => {
+      console.log(data.products);
+    }).catch((err) => {
+      console.log(err.message);
+    })
+  }
+
+  getAllProducts()
+
+  //method 2 
+  async function getProducts() {
+    document.querySelector('.container').innerHTML = 'loading...'
+    try {
+      let response = await fetch('https://dummyjson.com/products')
+      let data = await response.json()
+      allProducts = data.products; 
+      document.querySelector('.container').innerHTML = ''
+      data.products.forEach((productObj, i) => {
+        document.querySelector('.container').innerHTML += `
+        <div class="card">
+          <img src="${productObj.images[0]}" alt="" />
+          <div class="card-body">
+            <div class="row">
+              <div class="card-title">
+                <h4>${productObj.title.length > 15 ? productObj.title.slice(0, 12) + '...' : productObj.title}</h4>
+                <h3>$${(productObj.price - ((productObj.discountPercentage / 100) * productObj.price)).toFixed(2)}</h3>
+              </div>
+              <div class="view-btn">
+                <a onclick="viewDetails(${i})">View Details</a>
+              </div>
+            </div>
+            <hr />
+            <p>${productObj.description}</p>
+            <div class="btn-group">
+              <div class="btn">
+                <a href="">Buy Now</a>
+              </div>
+              <a href="">Cancel</a>
+            </div>
+          </div>
+        </div>`
+      });
+    } catch (err) {
+      console.log(err.message);
+    }
+  }
+
+  getProducts()
+  function viewDetails(index) {
+    document.querySelector('.container').innerHTML = 'loading...'
+
+    fetch(`https://dummyjson.com/products/${index + 1}`)
+      .then((response) => {
+        return response.json()
+      })
+      .then((data) => {
+        console.log(data);
+        document.querySelector('.container').innerHTML = `
+        <button onclick="getProducts()">Go Back</button>
+        <button onclick="viewPrev(${index})">Previous</button>
+        <button onclick="viewNext(${index})">Next</button>
+        <br><br>
+        <img src="${data.images[0]}" width="400" height="400" /> 
+        <p>${data.description}</p>
+        <p>${data.category}</p>
+        <p>${data.brand || 'no brand'}</p>
+        <p>$${(data.price - ((data.discountPercentage / 100) * data.price)).toFixed(2)}</p>
+        `
+      })
+      .catch((err) => {
+        console.log(err.message);
+      })
+  }
+
+  function viewPrev(index) {
+    if (index > 0) {
+      viewDetails(index - 1);
+    } else {
+      alert('No previous product');
+    }
+  }
+  function viewNext(index) {
+    if (index < allProducts.length - 1) {
+      viewDetails(index + 1);
+    } else {
+      alert('No next product');
+    }
+  }
+</script>
